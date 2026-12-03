@@ -205,6 +205,19 @@
           "off": "3D3400480201752D"
         }
       ]
+    },
+    {
+      "name": "Respawn at the boss fog",
+      "description": "Like a Stake of Marika: after you go through a boss's fog and die in that fight, you come back at the fog instead of the archstone (the level still reloads, so the boss and enemies reset). Needs the event script edit from tools/fog_checkpoint.py; without it this cheat does nothing. Archstone travel or quitting and continuing clears the checkpoint, and so does dying within 8 seconds of being put back at the fog. Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "355A75",
+          "on": "D0C605C363470201",
+          "off": "D00FB605C3634702"
+        }
+      ]
     }
   ],
   "credits": [

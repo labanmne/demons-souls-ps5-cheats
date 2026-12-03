@@ -23,10 +23,34 @@ to the code that spends MP, items, durability and souls, or to the burden limits
 | Near-infinite item burden | Max item burden 10000 + 2 × Vitality: pick up everything. Weights are unchanged. |
 | No equipment weight limit | Max equip burden 10000 + Endurance: always a fast roll. |
 | Freeze enemies | Every character except you stops moving, NPCs and bosses too. Turn it off to talk to NPCs or trigger events. |
+| Respawn at the boss fog | Like a Stake of Marika: die in a boss fight and you come back at that boss's fog instead of the archstone. **Needs the script edit below.** |
 
-**Status (2026-11-19):** all 14 match the 1.07 eboot (`tools/verify_eboot.py`). KytyPS5 applies all of them
-together and boots the game with them on, and each one also lands in the right place when it's the only
-cheat turned on. They haven't been played through in game yet. If one misbehaves, please open an issue.
+### Respawn at the boss fog
+
+Once you go through a boss's fog, dying in that fight brings you back right in front of the fog instead of at
+the archstone. The level still reloads as normal, so the boss and the enemies reset: you get up at the
+archstone, and a moment later you're moved to the fog. It covers all 16 boss fogs in the five worlds.
+Travelling by archstone, or quitting and continuing, clears the checkpoint. So does dying again within 8 seconds
+of being put back, so a bad spot can never trap you in a loop.
+
+**KytyPS5 (PC) only.** This one needs two parts:
+
+1. **The cheat** turns on an unused developer switch (`cp11_characters_playerNoHit`; nothing in the game
+   reads it).
+2. **A small edit to the game's event scripts**, which are plain-text Lua packed in each world's
+   `.luabnd` archive in the game folder. The edit reads that switch and does nothing while the cheat is off.
+   You need [Python 3](https://www.python.org/downloads/). Close the game, then run
+   `python tools/fog_checkpoint.py "C:\path\to\the\game folder"` (the folder with `eboot.bin`). Remove it
+   again with `--undo`. It adds one line to each of the 16 boss areas' scripts and the checkpoint code to
+   `global_event.lua`, in the 7 archives and their loose copies, and keeps the originals as `.orig`. It checks
+   every insertion point first and writes nothing if your files don't match 1.07.
+
+**Status:** all 14 original cheats match the 1.07 eboot (`tools/verify_eboot.py`). KytyPS5 applies them all
+together, and each one also lands in the right place when it's the only cheat on. **Respawn at the boss fog**
+was played in game on 2026-12-03 at Flamelurker (World 2-2): you come back at the fog, and the room and its sound
+load. The other 15 bosses run the same code but haven't each been tried. Stonefang's level streaming is handled
+(see `docs/how-it-works.md`); other worlds stream their areas differently. If a boss room comes up dark or silent
+after you're put back, please open an issue and say which boss.
 
 Every patch carries enough unchanged neighbouring bytes (8 or more) to occur only once in the eboot.
 KytyPS5 finds the game by searching for the first enabled cheat's original bytes, so a bare two-byte
@@ -43,6 +67,7 @@ Also on [Nexus Mods](https://www.nexusmods.com/demonssouls/mods/198), and discus
 3. In the launcher's **Game** page, tick **Cheats**, click **Select...** and tick the cheats you want.
    All of them start off. You can also set `"enabled": true` in the file yourself.
 4. Start the game. The log (`logs\*.out.log`) has a `Successfully applied cheat: <name>` line for each one.
+5. For **Respawn at the boss fog**, also run `tools/fog_checkpoint.py` once (see above).
 
 Cheats are applied when the game starts, so restart it after changing them. KytyPS5 checks every cheat's
 original bytes first: on a different game version it stops with
@@ -52,7 +77,8 @@ original bytes first: on a different game version it stops with
 
 The file is in the same format as the [etaHEN PS5_Cheats](https://github.com/etaHEN/PS5_Cheats) files, so it
 should work there like any other JSON cheat, but it hasn't been tried on a console yet. Only use it with
-version 1.07 of PPSA01341.
+version 1.07 of PPSA01341. "Respawn at the boss fog" does nothing on a console, because it needs the edited
+event scripts.
 
 ## Check that it matches your game
 
@@ -92,7 +118,15 @@ As of 2026-11-19, these exist for the remake (worth a look if this table doesn't
 ## Notes
 
 - Use cheats offline only.
-- No game files are included: the table only holds offsets and a few bytes of original code for checking.
+- No game files are included: the table only holds offsets and a few bytes of original code for checking,
+  and `fog_checkpoint.py` edits your own copy of the scripts (it holds only the lines it adds and a few
+  short anchor patterns).
+
+## Changes
+
+- **1.1.0 (2026-12-03):** new cheat "Respawn at the boss fog", with `tools/fog_checkpoint.py` for its script
+  edit (KytyPS5).
+- **1.0.0 (2026-11-19):** first release, 14 cheats.
 
 ## Credits
 

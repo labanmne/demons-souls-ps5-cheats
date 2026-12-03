@@ -72,6 +72,64 @@ The burden functions also contain Bluepoint's own `GameRule.IsDbgMaxBaseItemWeig
 `GameRule.IsDbgMaxBaseEquipWeight` switches, which set the base to 1e8. The two unused debug routines at
 `0x42f440` and `0x438ca0` set `maxItemBurdenBase` to 10000.
 
+## Respawn at the boss fog
+
+The game logic of the remake still runs FromSoftware's original Lua event scripts (Lua 5.0.2), as plain text.
+The game loads them from each world's archive, `cp11demonssouls/dvdroot/script/m%02d.luabnd` (a BND3 with
+uncompressed entries; the path is a UTF-16 string in the eboot). Every archive has its own copy of
+`global_event.lua` and `event_define.lua`. The loose `.lua` files next to them are not what the game reads;
+the tool edits both so they stay the same. Area numbers: m01 Nexus, m02 Boletaria (World 1), m03 Shrine of
+Storms (World 4), m04 Tower of Latria (World 3), m05 Valley of Defilement (World 5), m06 Stonefang (World 2),
+m08 tutorial. The scripts decide where you respawn:
+`global_event.lua` `SoloPlayDeath_2` calls `SetDefaultMapUid(999 - ArchstoneHomeIndex)` and
+`WarpNextStageKick()`, and the map then reloads with you at the archstone's player start (entity 999–995 in
+the map's MSB).
+
+Every boss fog is a `OnPlayerActionInRegion(…, 289x, "OnEvent_…", HELPID_GO_TO_IN, …)` prompt, registered only
+while that boss is alive. The prompt region (2892–2895, one per block) sits 0.3–1.1 m in front of the fog
+wall, on the approach side, for all 16 bosses (checked against each fog wall object and the walk-in target
+point in the MSB).
+
+`tools/fog_checkpoint.py` adds:
+
+- one line at the start of each boss fog handler: `BPX_FogUsed(proxy, param, block, region, bossFlag)` stores
+  the checkpoint with `BP_IntSetGameStateCacheValue` (Bluepoint's key/value store, which survives loads);
+- in `SoloPlayDeath_2`, before the archstone is chosen: if a checkpoint is armed, the boss is still alive
+  (`IsCompleteEvent(bossFlag) == false`) and `GetBlockId()` is the fog's block, a move is marked as pending;
+- at the end of `g_second_Initialize` (runs after every load): a pending move is readied; any other load
+  disarms the checkpoint;
+- in `AliveMotion_End` (the game has finished respawning you: the get-up animation is done, and it has sent
+  `DS_LocalPlayerSpawned`): the readied move becomes `Warp(LOCAL_PLAYER, region)` plus `CamReset` 0.3 s later.
+  A 6-second timer from the load does the same if that hook never runs. Afterwards `DS_LocalPlayerSpawned` is
+  broadcast once more from the fog. The first version moved you 0.1 s into the load, in the middle of the
+  get-up animation; the room loaded, but the world sound stayed off.
+
+All three hook lines go through `pcall`, so an error in the new code can't stop the game's own events.
+
+**Level streaming.** Bluepoint streams each level by zone (`levels/<world>/_cmn/<world>zones.cxml`). Zones
+come from zone-map textures (`*_arealoader.ctxr`) and from trigger volumes you walk through. A teleport skips
+the triggers. In Stonefang this matters: it has three zone maps (topside, spiderrails, underside), and
+`stonefang.cgpr` switches between them on the events `CP11Loading_2_1_SetGroup` (topside),
+`_2_2_SetGroup` (spiderrails), `_2_3_SetGroup` and `_2_4_SetGroup` (underside). The mapping comes from the
+FNV-1a hash of each upper-case event name, which sits just before the layer name in the file. Dying to
+Flamelurker reloads you at the 2-2 archstone on spiderrails, which doesn't include his room, so after the move
+it stayed dark and silent. The tool now broadcasts `CP11Loading_2_3_SetGroup` (`BP_BroadcastEvent(-1, …)`,
+the same mechanism Latria's `CP11_FallenHeart` uses) 0.1 s and 1 s after moving you to Flamelurker's or Dragon
+God's fog. Other worlds have no such layer events (Boletaria and Valley use one zone map; Latria's two switch on
+the fallen heart; Shrine of Storms uses only trigger zones). They haven't been checked in game yet.
+Dying within 8 seconds of a move disarms the checkpoint (no death loop if a spot is bad).
+
+The switch is `cp11_characters_playerNoHit` (storage `0x27cbe40`, debug menu only; it has the same
+switch type as `cp11_prototypeArchstoneMenu`, which the scripts already read with `BP_CheckConVarBool`).
+Its registration copies the startup value with `movzx eax, byte [0x27cbe40]` at `0x355a76`; the cheat makes
+that `mov byte [0x27cbe40], 1` (same length, same displacement). KytyPS5 applies cheats before the game's
+startup code runs, so the switch is on from the start.
+
+Boss flags (set when the boss dies): Phalanx 4096, Tower Knight 4224, Penetrator 4360, Old King Allant 4480
+(m02); Adjudicator 4756, Old Hero 4895, Storm King 4992 (m03); Fool's Idol 5123, Maneater 5251, Old Monk 5380
+(m04); Leechmonger 5650, Dirty Colossus 5770, Maiden Astraea 5889 (m05); Armor Spider 6174, Flamelurker 6272,
+Dragon God 6400 (m06).
+
 ## Porting to another version
 
 1. Unpack the new eboot with `tools/unself.py`.

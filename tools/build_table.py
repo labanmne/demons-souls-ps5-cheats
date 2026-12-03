@@ -94,6 +94,13 @@ MODS = [
      "game's own cp11_characters_allNoUpdate switch on, minus the player. Turn it off to talk to NPCs or "
      "progress scripted events.",
      [nop_patch(0x34C85C, 2)]),
+    ("Respawn at the boss fog",
+     "Like a Stake of Marika: after you go through a boss's fog and die in that fight, you come back at the "
+     "fog instead of the archstone (the level still reloads, so the boss and enemies reset). Needs the event "
+     "script edit from tools/fog_checkpoint.py; without it this cheat does nothing. Archstone travel or quitting "
+     "and continuing clears the checkpoint, and so does dying within 8 seconds of being put back at the fog. "
+     "Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
+     [bytes_patch(0x355A76, b'\xc6\x05\xc3\x63\x47\x02\x01')]),  # movzx eax,[playerNoHit] -> mov byte [playerNoHit],1
 ]
 
 out = {
