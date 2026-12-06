@@ -73,6 +73,20 @@ Cheats are applied when the game starts, so restart it after changing them. Kyty
 original bytes first: on a different game version it stops with
 `cheat file does not match the loaded game` instead of patching the wrong place.
 
+## With Regaliant (the native PC port)
+
+[Regaliant](https://github.com/SulphurS16/Regaliant) runs the same 1.07 executable natively. Official
+Regaliant releases can't load cheat files yet. I've written the support and posted it on
+[Regaliant issue #9](https://github.com/SulphurS16/Regaliant/issues/9) (branch
+[labanmne/Regaliant `cheat-files`](https://github.com/labanmne/Regaliant/tree/cheat-files)).
+
+With a Regaliant build that includes it, save the file as `PPSA01341.json` in Regaliant's settings folder,
+in a `cheats` folder: `%APPDATA%\Regaliant\cheats` (or `user\cheats` in a portable copy). Set the cheats you
+want to `"enabled": true` in a text editor. Regaliant has no cheat picker. In a test with every cheat on,
+13 applied, and Souls x5 / x10 were left out as they should be (only one multiplier at a time). The script
+edit for "Respawn at the boss fog" changes the game folder, which Regaliant reads too (not a `.zar` archive),
+but it hasn't been tried there.
+
 ## On a PS5 (etaHEN)
 
 The file is in the same format as the [etaHEN PS5_Cheats](https://github.com/etaHEN/PS5_Cheats) files, so it
