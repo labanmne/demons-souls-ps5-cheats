@@ -38,6 +38,20 @@ def f32(va):
 C10000, C2, C5, C10 = 0x237f008, 0x237e6ac, 0x237ead8, 0x237e12c
 assert (f32(C10000), f32(C2), f32(C5), f32(C10)) == (10000.0, 2.0, 5.0, 10.0)
 
+
+def weapon_buffs_5min():
+    """When an effect starts, the game multiplies its duration (SpEffectParam +0x18) into xmm0. Call a small
+    routine there instead: category 4 (+0x12e), the six weapon buffs, uses 300.0; everything else is unchanged.
+    The routine goes into 0x3ded90, a leftover out-of-line copy of the same code that nothing calls."""
+    site, cave, c300 = 0x3DADF5, 0x3DED90, 0x237ED48
+    assert orig(site, 5) == orig(0x3DEDB5, 5) == bytes.fromhex('c5fa594018') and f32(c300) == 300.0
+    code = bytes.fromhex('80b82e01000004 7509')     # cmp byte [rax+0x12e],4 / jne normal
+    code += bytes.fromhex('c5fa5905') + struct.pack('<i', c300 - (cave + len(code) + 8))  # vmulss xmm0,xmm0,[300.0]
+    code += bytes.fromhex('c3 c5fa594018 c3')       # ret / normal: vmulss xmm0,xmm0,[rax+0x18] / ret
+    call = bytes.fromhex('e8') + struct.pack('<i', cave - (site + 5))
+    return [bytes_patch(site, call), bytes_patch(cave, code)]
+
+
 MODS = [
     ("God mode (no damage)",
      "You take no damage from anything that goes through the damage code (hits, spells, falls that hurt). "
@@ -101,6 +115,9 @@ MODS = [
      "and continuing clears the checkpoint, and so does dying within 8 seconds of being put back at the fog. "
      "Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
      [bytes_patch(0x355A76, b'\xc6\x05\xc3\x63\x47\x02\x01')]),  # movzx eax,[playerNoHit] -> mov byte [playerNoHit],1
+    ("Weapon buffs last 5 minutes",
+     "Curse, Light and Enchant Weapon, the pine resins and Sticky White Slime. Curse Weapon drains HP throughout.",
+     weapon_buffs_5min()),
 ]
 
 out = {

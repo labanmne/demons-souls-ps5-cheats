@@ -5,7 +5,7 @@ etaHEN JSON format that the [KytyPS5](https://github.com/chenxiao07/KytyPS5) emu
 
 Most cheats switch on Bluepoint's own developer switches, which are still in the retail game (no damage,
 no death, one-hit kill, no stamina use, freeze everything), only for the player. The rest are small edits
-to the code that spends MP, items, durability and souls, or to the burden limits.
+to the code that spends MP, items, durability and souls, or to the burden limits and weapon buff timers.
 
 ## Cheats
 
@@ -24,6 +24,7 @@ to the code that spends MP, items, durability and souls, or to the burden limits
 | No equipment weight limit | Max equip burden 10000 + Endurance: always a fast roll. |
 | Freeze enemies | Every character except you stops moving, NPCs and bosses too. Turn it off to talk to NPCs or trigger events. |
 | Respawn at the boss fog | Like a Stake of Marika: die in a boss fight and you come back at that boss's fog instead of the archstone. **Needs the script edit below.** |
+| Weapon buffs last 5 minutes | Curse Weapon, Light Weapon, Enchant Weapon, Pine Resin, Black Pine Resin and Sticky White Slime last 300 seconds (normally 60, Black Pine Resin 30). Curse Weapon drains your HP the whole time. |
 
 ### Respawn at the boss fog
 
@@ -51,6 +52,11 @@ was played in game on 2026-12-03 at Flamelurker (World 2-2): you come back at th
 load. The other 15 bosses run the same code but haven't each been tried. Stonefang's level streaming is handled
 (see `docs/how-it-works.md`); other worlds stream their areas differently. If a boss room comes up dark or silent
 after you're put back, please open an issue and say which boss.
+
+**Weapon buffs last 5 minutes** was tested in game on KytyPS5 on 2026-12-09: Curse Weapon and Pine Resin both
+start at 300 seconds, and Curse Weapon's effect and HP drain ran for the full 5 minutes and then stopped. The other
+four buffs go through the same code but haven't each been tried. As in the normal game, you can't put another buff on
+your weapon until the current one runs out.
 
 Every patch carries enough unchanged neighbouring bytes (8 or more) to occur only once in the eboot.
 KytyPS5 finds the game by searching for the first enabled cheat's original bytes, so a bare two-byte
@@ -138,6 +144,7 @@ As of 2026-11-19, these exist for the remake (worth a look if this table doesn't
 
 ## Changes
 
+- **1.2.0 (2026-12-09):** new cheat "Weapon buffs last 5 minutes".
 - **1.1.0 (2026-12-03):** new cheat "Respawn at the boss fog", with `tools/fog_checkpoint.py` for its script
   edit (KytyPS5).
 - **1.0.0 (2026-11-19):** first release, 14 cheats.

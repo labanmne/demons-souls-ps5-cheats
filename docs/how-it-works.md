@@ -72,6 +72,30 @@ The burden functions also contain Bluepoint's own `GameRule.IsDbgMaxBaseItemWeig
 `GameRule.IsDbgMaxBaseEquipWeight` switches, which set the base to 1e8. The two unused debug routines at
 `0x42f440` and `0x438ca0` set `maxItemBurdenBase` to 10000.
 
+## Weapon buffs last 5 minutes
+
+Timed effects come from `SpEffectParam` (in `param/gameparam/gameparamna.parambnd`; the field names are in
+`paramdef/paramdef.paramdefbnd`). The fields used here are `+0x4` stateInfo, `+0x18` effectEndurance (seconds)
+and `+0x12e` category. Category 4 holds exactly six rows, all weapon buffs:
+
+| Row | Buff | Seconds |
+|---|---|---|
+| 1000 | Enchant Weapon | 60 |
+| 1001 | Light Weapon | 60 |
+| 1002 | Curse Weapon (attack x1.5, 0.8% HP per second, scaled by the caster's magic) | 60 |
+| 3011 | Pine Resin | 60 |
+| 3012 | Black Pine Resin | 30 |
+| 3013 | Sticky White Slime | 60 |
+
+When an effect starts (`0x3dac00`), the game multiplies the duration bonus in `xmm0` by effectEndurance:
+`vmulss xmm0, xmm0, [rax+0x18]` at `0x3dadf5`, with the row in `rax`. The cheat turns that into a call to a
+24-byte routine that uses the read-only 300.0 at `0x237ed48` for category 4 and effectEndurance for everything
+else. The routine sits at `0x3ded90`, a leftover out-of-line copy of the same code that nothing calls or points
+to. It isn't limited to the player: any character using one of these buffs gets the longer timer.
+
+A character's active effects are a linked list at `[[ChrIns+0x560]+8]`: seconds left at `+0x0`, row id at
+`+0x18`, row pointer at `+0x20`, next at `+0x28`. The player's `ChrIns` is `[[0x27cf378]+0x258]`.
+
 ## Respawn at the boss fog
 
 The game logic of the remake still runs FromSoftware's original Lua event scripts (Lua 5.0.2), as plain text.

@@ -218,6 +218,24 @@
           "off": "D00FB605C3634702"
         }
       ]
+    },
+    {
+      "name": "Weapon buffs last 5 minutes",
+      "description": "Curse, Light and Enchant Weapon, the pine resins and Sticky White Slime. Curse Weapon drains HP throughout.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "3DADF2",
+          "on": "1045BCE8963F0000",
+          "off": "1045BCC5FA594018"
+        },
+        {
+          "offset": "3DED90",
+          "on": "80B82E010000047509C5FA5905A7FFF901C3C5FA594018C3",
+          "off": "554889E553504889FB4883C718C5FA1145F4E8B998300048"
+        }
+      ]
     }
   ],
   "credits": [
