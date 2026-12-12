@@ -141,7 +141,21 @@ it stayed dark and silent. The tool now broadcasts `CP11Loading_2_3_SetGroup` (`
 the same mechanism Latria's `CP11_FallenHeart` uses) 0.1 s and 1 s after moving you to Flamelurker's or Dragon
 God's fog. Other worlds have no such layer events (Boletaria and Valley use one zone map; Latria's two switch on
 the fallen heart; Shrine of Storms uses only trigger zones). They haven't been checked in game yet.
-Dying within 8 seconds of a move disarms the checkpoint (no death loop if a spot is bad).
+
+**Old King Allant's lift.** His fog prompt (region 2892, at y 207) is on the lift platform at the top of a
+70 m shaft (region 2650, a cylinder from y 137 up 72 m; region 2651, the box at the top). Every load puts the
+lift back at the bottom (`m02_03_00_00.lua`: the host sets flag 1630 to false and plays loop animation 0 on
+object 1620), so a plain move to the prompt dropped you down the empty shaft, and the 8-second check below
+missed it, which made a death loop. For Allant the tool now puts the lift at the top first, the way the script
+does for a co-op guest who joins while it is up (`SetEventFlag(1630, true)`, `EndAnimation(1620, 1)`), and
+0.5 s later places you on it by its lever with `BP_WarpDmyEx(LOCAL_PLAYER, 1620, 4, true)` (the call the
+script itself uses when you pull the lever), about 4 m from the fog. If you are not in region 2651 0.6 s after
+that, the lift stayed at the bottom with you on it, so it is sent up the game's own way (`BP_DoOnEvent_1635`).
+
+**No death loop.** Moving you marks `BPX_Moved`; going through any boss fog clears it. A death while it is
+still set (you were moved, then died before going through the fog again) disarms the checkpoint, so a bad
+spot costs one death, then you respawn at the archstone as usual. Dying within 8 seconds of a move also
+disarms it, but that check alone misses a long fall: the death handler runs only after the YOU DIED screen.
 
 The switch is `cp11_characters_playerNoHit` (storage `0x27cbe40`, debug menu only; it has the same
 switch type as `cp11_prototypeArchstoneMenu`, which the scripts already read with `BP_CheckConVarBool`).

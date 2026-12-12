@@ -59,7 +59,7 @@ BPX_BLOCK = r'''
 --Pressing "go inside" at a boss fog arms a checkpoint there. Dying in the same block while
 --that boss is alive reloads at the archstone as usual (the boss and enemies reset), then
 --moves you to the fog. Any other load (archstone travel, quit and continue) disarms it,
---and so does dying within 8 seconds of being moved there.
+--and so does dying after being moved there without going through the fog again.
 --------------------------------------------------------------------------------------
 BPX_GRACE = false;
 BPX_WARP_READY = false;
@@ -89,6 +89,7 @@ function BPX_FogUsed(proxy, param, block, region, bossFlag)
 	proxy:BP_IntSetGameStateCacheValue("BPX_FogBlock", block);
 	proxy:BP_IntSetGameStateCacheValue("BPX_FogBossFlag", bossFlag);
 	proxy:BP_IntSetGameStateCacheValue("BPX_FogArmed", 1);
+	BPX_Clear(proxy, "BPX_Moved");
 	print("BPX fog checkpoint armed: block " .. block .. ", region " .. region);
 end
 
@@ -101,6 +102,10 @@ function BPX_OnSoloDeath(proxy)
 	local ok = BPX_Enabled(proxy);
 	if BPX_GRACE == true then
 		ok = false;	--died right after being moved there: stop
+	end
+	if proxy:BP_IntGetGameStateCacheValue("BPX_Moved", 0) == 1 then
+		ok = false;	--moved to the fog, then died before going through it (a bad spot, or a fall): stop.
+					--The 8-second check above misses a long fall, since this runs after YOU DIED.
 	end
 	local flag = proxy:BP_IntGetGameStateCacheValue("BPX_FogBossFlag", -1);
 	if flag > 0 and proxy:IsCompleteEvent(flag) == true then
@@ -163,9 +168,16 @@ function BPX_DoWarp(proxy, param)
 	if flag > 0 and proxy:IsCompleteEvent(flag) == true then
 		return;
 	end
-	print("BPX fog checkpoint: moving the player to region " .. region);
-	proxy:Warp( LOCAL_PLAYER, region );
-	proxy:CamReset( LOCAL_PLAYER, true );
+	proxy:BP_IntSetGameStateCacheValue("BPX_Moved", 1);
+	local spawnedDelay = 0.5;
+	if flag == 4480 then
+		BPX_AllantLiftUp(proxy);
+		spawnedDelay = 1.5;
+	else
+		print("BPX fog checkpoint: moving the player to region " .. region);
+		proxy:Warp( LOCAL_PLAYER, region );
+		proxy:CamReset( LOCAL_PLAYER, true );
+	end
 	BPX_GRACE = true;
 	BPX_WARP_FLAG = flag;
 	proxy:NotNetMessage_begin();
@@ -174,8 +186,46 @@ function BPX_DoWarp(proxy, param)
 			proxy:OnKeyTime2( 4088, "BPX_AfterWarp", 0.1, 0, 0, once );
 			proxy:OnKeyTime2( 4089, "BPX_AfterWarp", 1.0, 0, 0, once );
 		end
-		proxy:OnKeyTime2( 4091, "BPX_SpawnedHere", 0.5, 0, 0, once );
+		proxy:OnKeyTime2( 4091, "BPX_SpawnedHere", spawnedDelay, 0, 0, once );
 	proxy:NotNetMessage_end();
+end
+
+--Old King Allant (1-4): his fog's prompt (region 2892) is on the lift platform at the top of a
+--70 m shaft, and every load puts the lift back at the bottom, so a plain move to the prompt
+--dropped you down the empty shaft (2026-12-12). So: put the lift at the top first, the way the
+--game does for a co-op guest who joins while it is up (flag 1630 = up, 1631 = moving, object
+--1620, animation 1 = going up), then place you on it by its lever (dummy 4, where the game puts
+--you when you pull the lever), about 4 m from the fog.
+function BPX_AllantLiftUp(proxy)
+	print("BPX fog checkpoint: Old King Allant, lift to the top");
+	proxy:SetEventFlag( 1631, false );
+	proxy:SetEventFlag( 1630, true );
+	proxy:EndAnimation( 1620, 1 );
+	proxy:NotNetMessage_begin();
+		proxy:OnKeyTime2( 4084, "BPX_AllantOnLift", 0.5, 0, 0, once );
+	proxy:NotNetMessage_end();
+end
+
+function BPX_AllantOnLift(proxy, param)
+	print("BPX fog checkpoint: Old King Allant, onto the lift");
+	proxy:BP_WarpDmyEx( LOCAL_PLAYER, 1620, 4, true );
+	proxy:CamReset( LOCAL_PLAYER, true );
+	proxy:NotNetMessage_begin();
+		proxy:OnKeyTime2( 4083, "BPX_AllantCheck", 0.6, 0, 0, once );
+	proxy:NotNetMessage_end();
+end
+
+--Region 2651 is the box at the top of the shaft. Not in it: the lift stayed at the bottom and you
+--stand on it down there, so send it up the game's own way, as pulling its lever does.
+function BPX_AllantCheck(proxy, param)
+	if proxy:IsRegionIn( LOCAL_PLAYER, 2651 ) == true then
+		return;
+	end
+	print("BPX fog checkpoint: Old King Allant, the lift is at the bottom: riding it up");
+	proxy:SetEventFlag( 1630, false );
+	if BP_DoOnEvent_1635 ~= nil then
+		BP_DoOnEvent_1635( proxy, param );
+	end
 end
 
 --The game's own "local player spawned" notice (AliveMotion_End sends it after every respawn),

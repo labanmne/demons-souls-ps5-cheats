@@ -30,9 +30,10 @@ to the code that spends MP, items, durability and souls, or to the burden limits
 
 Once you go through a boss's fog, dying in that fight brings you back right in front of the fog instead of at
 the archstone. The level still reloads as normal, so the boss and the enemies reset: you get up at the
-archstone, and a moment later you're moved to the fog. It covers all 16 boss fogs in the five worlds.
-Travelling by archstone, or quitting and continuing, clears the checkpoint. So does dying again within 8 seconds
-of being put back, so a bad spot can never trap you in a loop.
+archstone, and a moment later you're moved to the fog. It covers all 16 boss fogs in the five worlds. For Old
+King Allant, whose fog is at the top of a long lift, the lift is brought up first and you're put on it.
+Travelling by archstone, or quitting and continuing, clears the checkpoint. So does dying after being put back
+but before going through the fog again, so a bad spot can never trap you in a loop.
 
 **KytyPS5 (PC) only.** This one needs two parts:
 
