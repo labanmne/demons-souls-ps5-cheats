@@ -45,12 +45,15 @@ but before going through the fog again, so a bad spot can never trap you in a lo
    `python tools/fog_checkpoint.py "C:\path\to\the\game folder"` (the folder with `eboot.bin`). Remove it
    again with `--undo`. It adds one line to each of the 16 boss areas' scripts and the checkpoint code to
    `global_event.lua`, in the 7 archives and their loose copies, and keeps the originals as `.orig`. It checks
-   every insertion point first and writes nothing if your files don't match 1.07.
+   every insertion point first and writes nothing if your files don't match 1.07. If you ran an older
+   version, close the game and run the new one the same way: it rebuilds everything from the `.orig` copies.
 
 **Status:** all 14 original cheats match the 1.07 eboot (`tools/verify_eboot.py`). KytyPS5 applies them all
 together, and each one also lands in the right place when it's the only cheat on. **Respawn at the boss fog**
 was played in game on 2026-12-03 at Flamelurker (World 2-2): you come back at the fog, and the room and its sound
-load. The other 15 bosses run the same code but haven't each been tried. Stonefang's level streaming is handled
+load. Old King Allant (World 1-4) was played on 2026-12-12 with 1.2.1: you come back on his lift, by the fog
+(1.1.0 and 1.2.0 dropped you down the lift shaft there, again after every death). The other 14 bosses run the
+same code but haven't each been tried. Stonefang's level streaming is handled
 (see `docs/how-it-works.md`); other worlds stream their areas differently. If a boss room comes up dark or silent
 after you're put back, please open an issue and say which boss.
 
@@ -145,6 +148,9 @@ As of 2026-11-19, these exist for the remake (worth a look if this table doesn't
 
 ## Changes
 
+- **1.2.1 (2026-12-12):** "Respawn at the boss fog" fixed for Old King Allant (his fog is at the top of a lift
+  that the game puts back at the bottom on every reload), and a bad spot can no longer cause a death loop.
+  Run the new `tools/fog_checkpoint.py` once more. The cheat file is unchanged.
 - **1.2.0 (2026-12-09):** new cheat "Weapon buffs last 5 minutes".
 - **1.1.0 (2026-12-03):** new cheat "Respawn at the boss fog", with `tools/fog_checkpoint.py` for its script
   edit (KytyPS5).
