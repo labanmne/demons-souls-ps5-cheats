@@ -121,10 +121,41 @@ MODS = [
      "and continuing clears the checkpoint, and so does dying after being put back, before going through the fog. "
      "Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
      [bytes_patch(0x355A76, b'\xc6\x05\xc3\x63\x47\x02\x01')]),  # movzx eax,[playerNoHit] -> mov byte [playerNoHit],1
+    ("Give all weapons and armour at the Nexus",
+     "Each time you load into the Nexus, you get every weapon (+0) and armour piece you don't carry. Turn on "
+     "Near-infinite item burden too, or the game refuses items over the weight limit. Needs the event script "
+     "edit from tools/fog_checkpoint.py; turn it off once you have them. Turns on the unused debug switch "
+     "cp11_characters_allNoArrowConsume, which the edited scripts read.",
+     [bytes_patch(0x3560EE, b'\xc6\x05\xcb\x64\x47\x02\x01')]),  # movzx eax,[allNoArrowConsume] -> mov byte [..],1
     ("Weapon buffs last 5 minutes",
      "Curse, Light and Enchant Weapon, the pine resins and Sticky White Slime. Curse Weapon drains HP throughout.",
      weapon_buffs_5min()),
 ]
+
+# World tendency (the game calls it QWC). RecvGlobalQwc (0x461fa0) copies each world's pending value into its
+# current one and clamps it to +-200; the scripts run it on every Nexus load and in each world block's Initialize
+# after archstone travel (BP_ApplyPendingQwc), before that block's tendency checks. Per world, the clamp is
+# `vmovss xmm1,[200.0]` ... `ja store` (value > 200: store xmm1). Pure White: `ja` -> `jmp`, so 200.0 is always
+# stored. Pure Black: load -200.0 instead of 200.0, so any value above -200 is stored as -200. The result is copied
+# back into the pending value too, so it is saved and stays after the cheat is turned off.
+QWC_PLUS_200, QWC_MINUS_200 = 0x237EA60, 0x237E140
+QWC_SITES = [   # (world number, name, the vmovss before its compare, its ja)
+    (1, "Boletarian Palace", 0x462045, 0x46205F),   # m02
+    (2, "Stonefang Tunnel", 0x4621A5, 0x4621BF),    # m06
+    (3, "Tower of Latria", 0x4620F5, 0x46210F),     # m04
+    (4, "Shrine of Storms", 0x46209D, 0x4620B7),    # m03
+    (5, "Valley of Defilement", 0x46214D, 0x462167),  # m05
+]
+assert f32(QWC_PLUS_200) == 200.0 and f32(QWC_MINUS_200) == -200.0
+for n, world, load, ja in QWC_SITES:
+    assert orig(ja, 2) == b'\x77\x0e', hex(ja)
+    for tone, patch in (("Pure White", bytes_patch(ja, b'\xeb')), ("Pure Black", repoint_load(load, QWC_MINUS_200))):
+        MODS.append((f"World {n} ({world}): {tone}",
+                     f"Sets World {n}'s tendency to {tone} whenever the game applies it: when you load into the Nexus "
+                     f"and after archstone travel, so go through the Nexus once after turning it on. It stays "
+                     f"{tone} after you turn the cheat off. Character tendency is not changed. Don't turn on Pure "
+                     f"White and Pure Black for the same world.",
+                     [patch]))
 
 out = {
     "name": "Demon's Souls",

@@ -169,6 +169,38 @@ Boss flags (set when the boss dies): Phalanx 4096, Tower Knight 4224, Penetrator
 (m04); Leechmonger 5650, Dirty Colossus 5770, Maiden Astraea 5889 (m05); Armor Spider 6174, Flamelurker 6272,
 Dragon God 6400 (m06).
 
+## World tendency: Pure White / Pure Black per world
+
+The game calls tendency QWC. The tendency object is `[[0x27e6948]+0x48]`: character tendency at `+0x10`, each
+world's current value at `+0x18 + 8*(m-1)` and its pending value at `+0x50 + 8*(m-1)` (float pairs, clamped to
+±200; m02 Boletaria, m03 Shrine of Storms, m04 Latria, m05 Valley, m06 Stonefang). Events change only the pending
+value (`AddQWC`); `RecvGlobalQwc` (`0x461fa0`) copies pending into current, clamps it, and writes it back. The
+scripts run it on every Nexus load and in each world block's Initialize after archstone travel
+(`BP_ApplyPendingQwc`), before that block's tendency checks.
+
+In its offline branch each world has its own clamp: `vmovss xmm1,[200.0]` (`0x237ea60`), compare, `ja` to the
+store. **Pure White** makes that `ja` a `jmp`, so 200.0 is always stored. **Pure Black** loads -200.0
+(`0x237e140`) instead, so anything above -200 is stored as -200. Sites (load / `ja`): m02 `0x462045`/`0x46205f`,
+m03 `0x46209d`/`0x4620b7`, m04 `0x4620f5`/`0x46210f`, m05 `0x46214d`/`0x462167`, m06 `0x4621a5`/`0x4621bf`. The
+value is written back to the pending slot, so it is saved and stays when the cheat is off. The online branch
+(taken only when an online flag is set, `je 0x462225`) has the same pattern if it's ever needed.
+
+## Give all weapons and armour at the Nexus
+
+`proxy:AddInventoryItem(id, category, count)` (`0x2178e0`) calls `0x431e20`, which calls the inventory add
+function `0x432be0(inventory, &out, category, id, count, ...)`, the same one FromSoftware's debug "Add All" menu
+uses (`0x438460`: category in `edx`, row id in `ecx`). It refuses items that would go over the max item burden.
+The Lua wrapper passes arguments in order (`GetRateItem(category, id, count)` at `0x216980` compares its first
+argument with `TYPE_GOODS`), and `0x2178e0` swaps the first two, so the Lua order is id, then category.
+Categories: `TYPE_WEAPON` 0, `TYPE_PROTECTER` 0x10000000 (`event_define.lua`).
+
+`tools/fog_checkpoint.py` adds `BPX_ItemsOnLoad` (called first thing in `BPX_OnLoad`): when the debug switch
+`cp11_characters_allNoArrowConsume` is on (registered like `playerNoHit`, read by nothing else; the cheat turns it
+on at its startup copy, `0x3560ee`), the player is the host and `BP_GetAreaId()` is 1 (the Nexus), a 3-second
+timer (id 4092) runs `BPX_GiveItems`, which adds each listed item that `IsInventoryEquip(category, id)` doesn't
+find. The list (93 weapons at +0, 102 armour pieces) comes from the EquipParam rows; arrows, bolts, hair and
+dummy rows and the Digital Deluxe items are left out.
+
 ## Porting to another version
 
 1. Unpack the new eboot with `tools/unself.py`.

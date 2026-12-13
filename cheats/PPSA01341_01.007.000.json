@@ -225,6 +225,19 @@
       ]
     },
     {
+      "name": "Give all weapons and armour at the Nexus",
+      "description": "Each time you load into the Nexus, you get every weapon (+0) and armour piece you don't carry. Turn on Near-infinite item burden too, or the game refuses items over the weight limit. Needs the event script edit from tools/fog_checkpoint.py; turn it off once you have them. Turns on the unused debug switch cp11_characters_allNoArrowConsume, which the edited scripts read.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "3560ED",
+          "on": "D0C605CB64470201",
+          "off": "D00FB605CB644702"
+        }
+      ]
+    },
+    {
       "name": "Weapon buffs last 5 minutes",
       "description": "Curse, Light and Enchant Weapon, the pine resins and Sticky White Slime. Curse Weapon drains HP throughout.",
       "type": "checkbox",
@@ -239,6 +252,136 @@
           "offset": "3DED90",
           "on": "80B82E010000047509C5FA5905A7FFF901C3C5FA594018C3",
           "off": "554889E553504889FB4883C718C5FA1145F4E8B998300048"
+        }
+      ]
+    },
+    {
+      "name": "World 1 (Boletarian Palace): Pure White",
+      "description": "Sets World 1's tendency to Pure White whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure White after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "462058",
+          "on": "2EC1C5FB114320EB",
+          "off": "2EC1C5FB11432077"
+        }
+      ]
+    },
+    {
+      "name": "World 1 (Boletarian Palace): Pure Black",
+      "description": "Sets World 1's tendency to Pure Black whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure Black after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "462045",
+          "on": "C5FA100DF3C0F101",
+          "off": "C5FA100D13CAF101"
+        }
+      ]
+    },
+    {
+      "name": "World 2 (Stonefang Tunnel): Pure White",
+      "description": "Sets World 2's tendency to Pure White whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure White after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "4621B8",
+          "on": "2EC1C5FB114340EB",
+          "off": "2EC1C5FB11434077"
+        }
+      ]
+    },
+    {
+      "name": "World 2 (Stonefang Tunnel): Pure Black",
+      "description": "Sets World 2's tendency to Pure Black whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure Black after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "4621A5",
+          "on": "C5FA100D93BFF101",
+          "off": "C5FA100DB3C8F101"
+        }
+      ]
+    },
+    {
+      "name": "World 3 (Tower of Latria): Pure White",
+      "description": "Sets World 3's tendency to Pure White whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure White after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "462108",
+          "on": "2EC1C5FB114330EB",
+          "off": "2EC1C5FB11433077"
+        }
+      ]
+    },
+    {
+      "name": "World 3 (Tower of Latria): Pure Black",
+      "description": "Sets World 3's tendency to Pure Black whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure Black after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "4620F5",
+          "on": "C5FA100D43C0F101",
+          "off": "C5FA100D63C9F101"
+        }
+      ]
+    },
+    {
+      "name": "World 4 (Shrine of Storms): Pure White",
+      "description": "Sets World 4's tendency to Pure White whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure White after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "4620B0",
+          "on": "2EC1C5FB114328EB",
+          "off": "2EC1C5FB11432877"
+        }
+      ]
+    },
+    {
+      "name": "World 4 (Shrine of Storms): Pure Black",
+      "description": "Sets World 4's tendency to Pure Black whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure Black after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "46209D",
+          "on": "C5FA100D9BC0F101",
+          "off": "C5FA100DBBC9F101"
+        }
+      ]
+    },
+    {
+      "name": "World 5 (Valley of Defilement): Pure White",
+      "description": "Sets World 5's tendency to Pure White whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure White after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "462160",
+          "on": "2EC1C5FB114338EB",
+          "off": "2EC1C5FB11433877"
+        }
+      ]
+    },
+    {
+      "name": "World 5 (Valley of Defilement): Pure Black",
+      "description": "Sets World 5's tendency to Pure Black whenever the game applies it: when you load into the Nexus and after archstone travel, so go through the Nexus once after turning it on. It stays Pure Black after you turn the cheat off. Character tendency is not changed. Don't turn on Pure White and Pure Black for the same world.",
+      "type": "checkbox",
+      "enabled": false,
+      "memory": [
+        {
+          "offset": "46214D",
+          "on": "C5FA100DEBBFF101",
+          "off": "C5FA100D0BC9F101"
         }
       ]
     }

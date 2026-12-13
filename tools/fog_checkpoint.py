@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Install (or undo) the event-script half of the "Respawn at the boss fog" cheat.
+"""Install (or undo) the event-script half of the "Respawn at the boss fog" and "Give all weapons and armour at
+the Nexus" cheats.
 
 Demon's Souls (PS5) runs the original game's Lua event scripts as plain text. The game loads
 them from each world's archive, cp11demonssouls/dvdroot/script/mXX.luabnd (BND3, uncompressed),
@@ -50,6 +51,207 @@ AFTER_WARP = {
     6272: 'CP11Loading_2_3_SetGroup',   # Flamelurker: underside
     6400: 'CP11Loading_2_3_SetGroup',   # Dragon God: underside
 }
+
+# (category, id, name): every weapon at +0 on its base path, and every armour piece. Generated from
+# des-save-editor's itemdb.json (EquipParam rows); left out: arrows and bolts, the Digital Deluxe items
+# (Reaper Scythe, Ritual Blade, Hoplite Shield), hair and dummy rows.
+GIVE_ITEMS = [
+    (0, 10000, "Dagger"),
+    (0, 10100, "Parrying Dagger"),
+    (0, 10200, "Mail Breaker"),
+    (0, 10400, "Baby's Nail"),
+    (0, 10500, "Geri's Stiletto"),
+    (0, 10600, "Kris Blade"),
+    (0, 10700, "Secret Dagger"),
+    (0, 20000, "Short Sword"),
+    (0, 20100, "Broadsword"),
+    (0, 20200, "Long Sword"),
+    (0, 20300, "Flamberge"),
+    (0, 20400, "Bastard Sword"),
+    (0, 20500, "Claymore"),
+    (0, 20600, "Great Sword"),
+    (0, 20700, "Dragon Bone Smasher"),
+    (0, 20800, "Rune Sword"),
+    (0, 20900, "Soulbrandt"),
+    (0, 21000, "Demonbrandt"),
+    (0, 21100, "Storm Ruler"),
+    (0, 21300, "Knight Sword"),
+    (0, 21400, "Broken Sword"),
+    (0, 21500, "Northern Regalia"),
+    (0, 21600, "Large Sword of Moonlight"),
+    (0, 21700, "Blueblood Sword"),
+    (0, 21800, "Penetrating Sword"),
+    (0, 21900, "Morion Blade"),
+    (0, 30000, "Rapier"),
+    (0, 30100, "Estoc"),
+    (0, 30200, "Epee Rapier"),
+    (0, 30300, "Spiral Rapier"),
+    (0, 30400, "Needle of Eternal Agony"),
+    (0, 40000, "Scimitar"),
+    (0, 40100, "Kilij"),
+    (0, 40200, "Shotel"),
+    (0, 40300, "Falchion"),
+    (0, 40400, "Uchigatana"),
+    (0, 40500, "Hiltless"),
+    (0, 40600, "Blind"),
+    (0, 40700, "Magic Sword \"Makoto\""),
+    (0, 40900, "Large Sword of Searching"),
+    (0, 50000, "Battle Axe"),
+    (0, 50200, "Great Axe"),
+    (0, 50300, "Crescent Axe"),
+    (0, 50400, "Guillotine Axe"),
+    (0, 50500, "Dozer Axe"),
+    (0, 60000, "Club"),
+    (0, 60100, "Mace"),
+    (0, 60200, "War Pick"),
+    (0, 60300, "Morning Star"),
+    (0, 60400, "Great Club"),
+    (0, 60500, "Bramd"),
+    (0, 60600, "Pickaxe"),
+    (0, 60700, "Meat Cleaver"),
+    (0, 70000, "Short Spear"),
+    (0, 70100, "Winged Spear"),
+    (0, 70300, "Istarelle"),
+    (0, 70400, "Scraping Spear"),
+    (0, 80000, "War Scythe"),
+    (0, 80100, "Mirdan Hammer"),
+    (0, 80200, "Halberd"),
+    (0, 80300, "Phosphorescent Pole"),
+    (0, 90000, "Wooden Catalyst"),
+    (0, 90100, "Silver Catalyst"),
+    (0, 90200, "Insanity Catalyst"),
+    (0, 90400, "Talisman of God"),
+    (0, 90500, "Talisman of Beasts"),
+    (0, 100000, "Iron Knuckles"),
+    (0, 100100, "Claws"),
+    (0, 130000, "Short Bow"),
+    (0, 130100, "Compound Short Bow"),
+    (0, 130200, "Long Bow"),
+    (0, 130300, "Compound Long Bow"),
+    (0, 130400, "White Bow"),
+    (0, 130500, "Lava Bow"),
+    (0, 140000, "Light Crossbow"),
+    (0, 140100, "Heavy Crossbow"),
+    (0, 140200, "Gargoyle Crossbow"),
+    (0, 150000, "Buckler"),
+    (0, 150100, "Wooden Shield"),
+    (0, 150200, "Kite Shield"),
+    (0, 150300, "Heater Shield"),
+    (0, 150400, "Adjudicator's Shield"),
+    (0, 150500, "Spiked Shield"),
+    (0, 150600, "Tower Shield"),
+    (0, 150700, "Dark Silver Shield"),
+    (0, 150800, "Soldier's Shield"),
+    (0, 150900, "Knight's Shield"),
+    (0, 151000, "Dregling Shield"),
+    (0, 151100, "Rune Shield"),
+    (0, 151200, "Large Brushwood Shield"),
+    (0, 151300, "Steel Shield"),
+    (0, 151400, "Purple Flame Shield"),
+    (0, 151500, "Leather Shield"),
+    (0x10000000, 100000, "Gold Mask"),
+    (0x10000000, 100100, "Silver Coronet"),
+    (0x10000000, 100200, "Assassin's Mask"),
+    (0x10000000, 100300, "Leather Cap"),
+    (0x10000000, 100400, "Mail Coif"),
+    (0x10000000, 100500, "Mirdan Helm"),
+    (0x10000000, 100600, "Plate Helm"),
+    (0x10000000, 100700, "Fluted Helm"),
+    (0x10000000, 100800, "Brushwood Helm"),
+    (0x10000000, 100900, "Dark Silver Helm"),
+    (0x10000000, 101000, "Gloom Helm"),
+    (0x10000000, 101100, "Ancient King's Mask"),
+    (0x10000000, 101400, "Venerable Sage's Hood"),
+    (0x10000000, 101800, "Official's Cap"),
+    (0x10000000, 101900, "Dull Gold Helm"),
+    (0x10000000, 102000, "Binded Hood"),
+    (0x10000000, 102100, "Three-Cornered Hat"),
+    (0x10000000, 180000, "Monk's Head Wrappings"),
+    (0x10000000, 190400, "Iron Helm"),
+    (0x10000000, 199905, "Red-Eye Knight Helmet"),
+    (0x10000000, 199906, "Blue-Eye Knight Helmet"),
+    (0x10000000, 199907, "Penetrator's Helmet"),
+    (0x10000000, 199909, "Imperial Spy Hood"),
+    (0x10000000, 200000, "Shaman's Garb"),
+    (0x10000000, 200100, "Wizard's Clothes"),
+    (0x10000000, 200200, "Black Leather Garb"),
+    (0x10000000, 200300, "Leather Armour"),
+    (0x10000000, 200400, "Chain Mail"),
+    (0x10000000, 200500, "Mirdan Scale Armour"),
+    (0x10000000, 200600, "Coat of Plates"),
+    (0x10000000, 200700, "Fluted Armour"),
+    (0x10000000, 200800, "Brushwood Armour"),
+    (0x10000000, 200900, "Dark Silver Armour"),
+    (0x10000000, 201000, "Gloom Armour"),
+    (0x10000000, 201100, "Ancient King's Breastplate"),
+    (0x10000000, 201200, "Saint's Robe"),
+    (0x10000000, 201400, "Venerable Sage's Robe"),
+    (0x10000000, 201800, "Rogue's Clothes"),
+    (0x10000000, 201900, "Dull Gold Armour"),
+    (0x10000000, 202000, "Binded Cross"),
+    (0x10000000, 202100, "Old Ragged Robes"),
+    (0x10000000, 299900, "Barbarian Clothes"),
+    (0x10000000, 299903, "Boletarian Royalty Clothes"),
+    (0x10000000, 299904, "Burrower Armour"),
+    (0x10000000, 299905, "Red-Eye Knight Cuirass"),
+    (0x10000000, 299906, "Blue-Eye Knight Cuirass"),
+    (0x10000000, 299907, "Penetrator's Cuirass"),
+    (0x10000000, 299908, "Official's Clothes"),
+    (0x10000000, 299909, "Imperial Spy Clothes"),
+    (0x10000000, 300000, "Shaman's Armbands"),
+    (0x10000000, 300100, "Wizard's Gloves"),
+    (0x10000000, 300200, "Black Gloves"),
+    (0x10000000, 300300, "Leather Gloves"),
+    (0x10000000, 300400, "Chain Gloves"),
+    (0x10000000, 300500, "Mirdan Gauntlets"),
+    (0x10000000, 300600, "Plate Gauntlets"),
+    (0x10000000, 300700, "Fluted Gauntlets"),
+    (0x10000000, 300800, "Brushwood Gauntlets"),
+    (0x10000000, 300900, "Dark Silver Gauntlets"),
+    (0x10000000, 301000, "Gloom Gauntlets"),
+    (0x10000000, 301100, "Ancient King's Gauntlets"),
+    (0x10000000, 301200, "Saint's Gloves"),
+    (0x10000000, 301400, "Venerable Sage's Gloves"),
+    (0x10000000, 301700, "Silver Bracelets"),
+    (0x10000000, 301800, "Rogue's Gloves"),
+    (0x10000000, 301900, "Dull Gold Gauntlets"),
+    (0x10000000, 302000, "Binded Gloves"),
+    (0x10000000, 302100, "Old Ragged Gloves"),
+    (0x10000000, 399900, "Barbarian Armbands"),
+    (0x10000000, 399903, "Boletarian Royalty Armbands"),
+    (0x10000000, 399904, "Burrower Armbands"),
+    (0x10000000, 399905, "Red-Eye Knight Gauntlets"),
+    (0x10000000, 399906, "Blue-Eye Knight Gauntlets"),
+    (0x10000000, 399907, "Penetrator's Gauntlets"),
+    (0x10000000, 399908, "Official's Gloves"),
+    (0x10000000, 399909, "Imperial Spy Gloves"),
+    (0x10000000, 400000, "Shaman's Tabi"),
+    (0x10000000, 400100, "Wizard's Shoes"),
+    (0x10000000, 400200, "Black Boots"),
+    (0x10000000, 400300, "Leather Boots"),
+    (0x10000000, 400400, "Hard Leather Boots"),
+    (0x10000000, 400500, "Mirdan Greaves"),
+    (0x10000000, 400600, "Plate Greaves"),
+    (0x10000000, 400700, "Fluted Greaves"),
+    (0x10000000, 400800, "Brushwood Greaves"),
+    (0x10000000, 400900, "Dark Silver Greaves"),
+    (0x10000000, 401000, "Gloom Greaves"),
+    (0x10000000, 401100, "Ancient King's Greaves"),
+    (0x10000000, 401200, "Saint's Boots"),
+    (0x10000000, 401400, "Venerable Sage's Boots"),
+    (0x10000000, 401800, "Rogue's Boots"),
+    (0x10000000, 401900, "Dull Gold Leggings"),
+    (0x10000000, 402000, "Binded Boots"),
+    (0x10000000, 402100, "Old Ragged Boots"),
+    (0x10000000, 499900, "Barbarian Leggings"),
+    (0x10000000, 499903, "Boletarian Royalty Leggings"),
+    (0x10000000, 499904, "Burrower Boots"),
+    (0x10000000, 499905, "Red-Eye Knight Greaves"),
+    (0x10000000, 499906, "Blue-Eye Knight Greaves"),
+    (0x10000000, 499907, "Penetrator's Greaves"),
+    (0x10000000, 499908, "Official's Leggings"),
+    (0x10000000, 499909, "Imperial Spy Leggings"),
+]
 
 BPX_BLOCK = r'''
 --------------------------------------------------------------------------------------
@@ -128,6 +330,7 @@ end
 --finished respawning you (the get-up animation, then AliveMotion_End): moving you in the
 --middle of it left the world's sound muted (2026-11-30). A 6-second timer is the fallback.
 function BPX_OnLoad(proxy, param)
+	pcall(BPX_ItemsOnLoad, proxy);
 	BPX_GRACE = false;
 	BPX_WARP_READY = false;
 	if proxy:BP_IntGetGameStateCacheValue("BPX_FogPending", 0) == 1 then
@@ -250,6 +453,42 @@ end
 function BPX_EndGrace(proxy, param)
 	BPX_GRACE = false;
 end
+
+--------------------------------------------------------------------------------------
+--BPX item giver (cheat "Give all weapons and armour at the Nexus"). Does nothing unless that cheat is on:
+--it turns on the unused debug switch cp11_characters_allNoArrowConsume, which nothing else in the game
+--reads. Each load into the Nexus, 3 seconds later, gives every weapon (+0) and armour piece in BPX_ITEMS
+--that isn't in your inventory (the storage box isn't checked). It uses the same add-item code as the
+--game's debug "Add All" menu, which refuses items over the weight limit, so "Near-infinite item burden"
+--should be on too.
+--------------------------------------------------------------------------------------
+--BPX_ITEMS_TABLE
+
+function BPX_ItemsOnLoad(proxy)
+	if proxy:BP_CheckConVarBool("cp11_characters_allNoArrowConsume") ~= true then
+		return;
+	end
+	if proxy:IsClient() == true or proxy:BP_GetAreaId() ~= 1 then
+		return;
+	end
+	proxy:NotNetMessage_begin();
+		proxy:OnKeyTime2( 4092, "BPX_GiveItems", 3.0, 0, 0, once );
+	proxy:NotNetMessage_end();
+end
+
+function BPX_GiveItems(proxy, param)
+	local tried = 0;
+	local n = table.getn(BPX_ITEMS);
+	for i = 1, n, 2 do
+		local itemType = BPX_ITEMS[i];
+		local itemId = BPX_ITEMS[i + 1];
+		if proxy:IsInventoryEquip(itemType, itemId) == false then
+			proxy:AddInventoryItem(itemId, itemType, 1);
+			tried = tried + 1;
+		end
+	end
+	print("BPX item giver: added " .. tried .. " items");
+end
 '''
 
 
@@ -275,6 +514,9 @@ def patch_global(data, name='global_event.lua'):
     # 4) the functions, appended
     table = 'BPX_AFTER_WARP = {' + ', '.join(f'[{k}] = "{v}"' for k, v in sorted(AFTER_WARP.items())) + '};'
     block = BPX_BLOCK.replace('--BPX_AFTER_WARP_TABLE', table)
+    pairs = [f'{t},{i}' for t, i, _ in GIVE_ITEMS]
+    rows = [', '.join(pairs[k:k + 8]) for k in range(0, len(pairs), 8)]
+    block = block.replace('--BPX_ITEMS_TABLE', 'BPX_ITEMS = {\n\t' + ',\n\t'.join(rows) + '\n};')
     block = block.replace('\r\n', '\n').replace('\n', '\r\n').encode('ascii')
     if not data.endswith(b'\r\n'):
         data += b'\r\n'
