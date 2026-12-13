@@ -59,7 +59,8 @@ so its original bytes are unique.
 | No death | `0x32d7a4`, `0x32d7b9` | `je` (debug gate from `0x8469c0`) and `jne` past the playerNoDead check | NOP both; a lethal hit then calls `SetHP(1)` |
 | One-hit kill | `0x32d592`, damage calc `0x32d090` | `jne` past the playerExterminate check | NOP; damage becomes the constant 999999.0 when the attacker is the player |
 | Infinite stamina | `0x331a72`, stamina consume | `jne` past the playerNoStaminaConsume check | NOP |
-| Infinite MP | `0x31640b`, spell cost check | `sub esi,eax` (MP − cost) | `test esi,esi`: MP stays, the `jge` is still taken |
+| Infinite MP | `0x3349b4`, cast function `0x3348b0`, local-player branch | `mov qword [rbp-0x98],0` (a dead store: `0x6e5560` at `0x3349e3` rewrites it) | `mov qword [rbp-0xa8],0`: clears the spell's BehaviorParam row pointer, so both cost getters (`0x334a70`, `0x334a80`) return 0 and the behaviour executor `0x31fa70` calls `SetMP(MP + 0)` |
+| | `0x31640b`, per-bullet MP charge `0x316360` (only Magic rows with refType 4: one channelled spell, row 1017) | `sub esi,eax` (MP − cost) | `test esi,esi`: MP stays, the `jge` is still taken. Up to 1.2.1 this was the only Infinite MP patch, so every other spell still cost MP |
 | Infinite items and ammo | `0x43df6b`, inventory quantity change `0x43deb0` | `mov [rdx+8],r13d` (new quantity) | `mov [rdx+8],eax` (`eax` = max stack from `0x43e0f0`: 99, ammo 999) |
 | Infinite durability | `0x44471f`, `0x4446cc` | `mov [rdx],edi` / `mov [rsi],ecx` (durability − 1) | NOP |
 | No soul loss on death | `0x203593` | `mov [r13+0x80],ecx` (souls = 0) | NOP |

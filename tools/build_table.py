@@ -71,9 +71,15 @@ MODS = [
      "cp11_characters_playerNoStaminaConsume switch on. Blocking a hit still drains stamina.",
      [nop_patch(0x331A72, 2)]),
     ("Infinite MP",
-     "Spells and miracles cost no MP. The spell-cost check keeps your MP as it is instead of subtracting "
-     "the cost.",
-     [bytes_patch(0x31640B, b'\x85\xf6')]),          # sub esi,eax -> test esi,esi
+     "Your spells and miracles cost no MP. Casting reads the spell's MP cost as 0 for the player; the one "
+     "channelled spell that pays per tick keeps your MP too.",
+     # 1.2.1 and earlier only had the second patch, which covers a single refType-4 spell (paid per bullet), so
+     # MP still went down for everything else (Nexus report, 2026-12-09). The cast function 0x3348b0 takes the
+     # cost through the BehaviorParam row pointer at [rbp-0xa8]; in its local-player branch, the dead store
+     # `mov qword [rbp-0x98],0` (overwritten at 0x3349e3) becomes `mov qword [rbp-0xa8],0`, so both cost getters
+     # (0x334a70, 0x334a80) return 0 and SetMP gets MP + 0. Enemies and NPCs are unaffected.
+     [bytes_patch(0x3349B4, b'\x58'),                # [rbp-0x98] -> [rbp-0xa8]
+      bytes_patch(0x31640B, b'\x85\xf6')]),          # sub esi,eax -> test esi,esi
     ("Infinite items and ammo (stacks refill to max when used)",
      "Whenever a stack in your inventory changes (you use, pick up, drop or move an item, or fire an arrow "
      "or bolt), it is set to its maximum (99, ammo 999). Same idea as hejran7's 'Max Items' cheat for 1.04.",
@@ -112,7 +118,7 @@ MODS = [
      "Like a Stake of Marika: after you go through a boss's fog and die in that fight, you come back at the "
      "fog instead of the archstone (the level still reloads, so the boss and enemies reset). Needs the event "
      "script edit from tools/fog_checkpoint.py; without it this cheat does nothing. Archstone travel or quitting "
-     "and continuing clears the checkpoint, and so does dying within 8 seconds of being put back at the fog. "
+     "and continuing clears the checkpoint, and so does dying after being put back, before going through the fog. "
      "Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
      [bytes_patch(0x355A76, b'\xc6\x05\xc3\x63\x47\x02\x01')]),  # movzx eax,[playerNoHit] -> mov byte [playerNoHit],1
     ("Weapon buffs last 5 minutes",

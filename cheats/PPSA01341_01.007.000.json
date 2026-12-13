@@ -63,10 +63,15 @@
     },
     {
       "name": "Infinite MP",
-      "description": "Spells and miracles cost no MP. The spell-cost check keeps your MP as it is instead of subtracting the cost.",
+      "description": "Your spells and miracles cost no MP. Casting reads the spell's MP cost as 0 for the player; the one channelled spell that pays per tick keeps your MP too.",
       "type": "checkbox",
       "enabled": false,
       "memory": [
+        {
+          "offset": "3349A6",
+          "on": "FFC78560FFFFFFFFFFFFFF48C78558",
+          "off": "FFC78560FFFFFFFFFFFFFF48C78568"
+        },
         {
           "offset": "316405",
           "on": "8BB71C07000085F6",
@@ -208,7 +213,7 @@
     },
     {
       "name": "Respawn at the boss fog",
-      "description": "Like a Stake of Marika: after you go through a boss's fog and die in that fight, you come back at the fog instead of the archstone (the level still reloads, so the boss and enemies reset). Needs the event script edit from tools/fog_checkpoint.py; without it this cheat does nothing. Archstone travel or quitting and continuing clears the checkpoint, and so does dying within 8 seconds of being put back at the fog. Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
+      "description": "Like a Stake of Marika: after you go through a boss's fog and die in that fight, you come back at the fog instead of the archstone (the level still reloads, so the boss and enemies reset). Needs the event script edit from tools/fog_checkpoint.py; without it this cheat does nothing. Archstone travel or quitting and continuing clears the checkpoint, and so does dying after being put back, before going through the fog. Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
       "type": "checkbox",
       "enabled": false,
       "memory": [
