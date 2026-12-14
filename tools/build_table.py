@@ -122,7 +122,8 @@ MODS = [
      "Turns on the unused debug switch cp11_characters_playerNoHit, which the edited scripts read.",
      [bytes_patch(0x355A76, b'\xc6\x05\xc3\x63\x47\x02\x01')]),  # movzx eax,[playerNoHit] -> mov byte [playerNoHit],1
     ("Give all weapons and armour at the Nexus",
-     "Each time you load into the Nexus, you get every weapon (+0) and armour piece you don't carry. Turn on "
+     "Each time you load into the Nexus, you get every weapon (+0, the Digital Deluxe ones too) and armour piece "
+     "you don't carry. Turn on "
      "Near-infinite item burden too, or the game refuses items over the weight limit. Needs the event script "
      "edit from tools/fog_checkpoint.py; turn it off once you have them. Turns on the unused debug switch "
      "cp11_characters_allNoArrowConsume, which the edited scripts read.",

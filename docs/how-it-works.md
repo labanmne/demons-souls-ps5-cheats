@@ -198,8 +198,8 @@ Categories: `TYPE_WEAPON` 0, `TYPE_PROTECTER` 0x10000000 (`event_define.lua`).
 `cp11_characters_allNoArrowConsume` is on (registered like `playerNoHit`, read by nothing else; the cheat turns it
 on at its startup copy, `0x3560ee`), the player is the host and `BP_GetAreaId()` is 1 (the Nexus), a 3-second
 timer (id 4092) runs `BPX_GiveItems`, which adds each listed item that `IsInventoryEquip(category, id)` doesn't
-find. The list (93 weapons at +0, 102 armour pieces) comes from the EquipParam rows; arrows, bolts, hair and
-dummy rows and the Digital Deluxe items are left out.
+find. The list (96 weapons at +0, including the Digital Deluxe Reaper Scythe, Ritual Blade and Hoplite Shield,
+and 102 armour pieces) comes from the EquipParam rows; arrows, bolts, hair and dummy rows are left out.
 
 ## Porting to another version
 

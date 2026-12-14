@@ -5,7 +5,8 @@ etaHEN JSON format that the [KytyPS5](https://github.com/chenxiao07/KytyPS5) emu
 
 Most cheats switch on Bluepoint's own developer switches, which are still in the retail game (no damage,
 no death, one-hit kill, no stamina use, freeze everything), only for the player. The rest are small edits
-to the code that spends MP, items, durability and souls, or to the burden limits and weapon buff timers.
+to the code that spends MP, items, durability and souls, or to the burden limits, weapon buff timers and
+world tendency. Two cheats also use a small edit to the game's event scripts (KytyPS5 only, see below).
 
 ## Cheats
 
@@ -25,6 +26,8 @@ to the code that spends MP, items, durability and souls, or to the burden limits
 | Freeze enemies | Every character except you stops moving, NPCs and bosses too. Turn it off to talk to NPCs or trigger events. |
 | Respawn at the boss fog | Like a Stake of Marika: die in a boss fight and you come back at that boss's fog instead of the archstone. **Needs the script edit below.** |
 | Weapon buffs last 5 minutes | Curse Weapon, Light Weapon, Enchant Weapon, Pine Resin, Black Pine Resin and Sticky White Slime last 300 seconds (normally 60, Black Pine Resin 30). Curse Weapon drains your HP the whole time. |
+| Give all weapons and armour at the Nexus | Each time you load into the Nexus, you get every weapon (at +0) and every armour piece you don't already carry, the Digital Deluxe Reaper Scythe, Ritual Blade and Hoplite Shield included. Turn on Near-infinite item burden too. **Needs the script edit below.** |
+| World 1–5: Pure White / Pure Black | One pair for each world. That world's tendency goes to pure white or pure black the next time you load into the Nexus or travel by archstone, and stays that way after you turn the cheat off. Your character tendency doesn't change. **Only one of the pair per world.** |
 
 ### Respawn at the boss fog
 
@@ -35,7 +38,7 @@ King Allant, whose fog is at the top of a long lift, the lift is brought up firs
 Travelling by archstone, or quitting and continuing, clears the checkpoint. So does dying after being put back
 but before going through the fog again, so a bad spot can never trap you in a loop.
 
-**KytyPS5 (PC) only.** This one needs two parts:
+**KytyPS5 (PC) only.** This one (and the item giver below) needs two parts:
 
 1. **The cheat** turns on an unused developer switch (`cp11_characters_playerNoHit`; nothing in the game
    reads it).
@@ -48,8 +51,28 @@ but before going through the fog again, so a bad spot can never trap you in a lo
    every insertion point first and writes nothing if your files don't match 1.07. If you ran an older
    version, close the game and run the new one the same way: it rebuilds everything from the `.orig` copies.
 
-**Status:** all 14 original cheats match the 1.07 eboot (`tools/verify_eboot.py`). KytyPS5 applies them all
-together, and each one also lands in the right place when it's the only cheat on. **Respawn at the boss fog**
+### Give all weapons and armour at the Nexus
+
+Uses the same script edit as the boss fog respawn (run `tools/fog_checkpoint.py` 1.3.0 or newer once), and the
+cheat turns on a second unused switch (`cp11_characters_allNoArrowConsume`). Turn on **Near-infinite item
+burden** as well, because the game refuses any item that would take you over the item burden limit. Then load
+into the Nexus (travel there by archstone, or quit and continue while you're there): about 3 seconds later
+every weapon at +0 and every armour piece you don't carry is added, 96 weapons and 102 armour pieces in all.
+Arrows, bolts and the hair and test rows are left out. It only checks what you carry, so items you keep with
+Stockpile Thomas can come a second time. Turn the cheat off once you have everything.
+
+### World tendency
+
+Ten cheats, a Pure White and a Pure Black one for each of the five worlds, so each world can be set on its own.
+The game applies world tendency when you load into the Nexus and after archstone travel, so go through the
+Nexus once after turning one on. The new value is saved and stays after you turn the cheat off. Offline only,
+like the rest of the table (online, the server sets world tendency).
+
+**Status:** all 27 cheats match the 1.07 eboot (`tools/verify_eboot.py`). KytyPS5 applies the 14 original
+ones all together, and each one also lands in the right place when it's the only cheat on. **New in 1.3.0 and
+not tried in game yet:** the Infinite MP fix, the world tendency cheats and the item giver. They're worked out
+from the game's own code (see `docs/how-it-works.md`); if one doesn't work for you, please say so on Nexus or
+open an issue. **Respawn at the boss fog**
 was played in game on 2026-12-03 at Flamelurker (World 2-2): you come back at the fog, and the room and its sound
 load. Old King Allant (World 1-4) was played on 2026-12-12 with 1.2.1: you come back on his lift, by the fog
 (1.1.0 and 1.2.0 dropped you down the lift shaft there, again after every death). The other 14 bosses run the
@@ -77,7 +100,8 @@ Also on [Nexus Mods](https://www.nexusmods.com/demonssouls/mods/198), and discus
 3. In the launcher's **Game** page, tick **Cheats**, click **Select...** and tick the cheats you want.
    All of them start off. You can also set `"enabled": true` in the file yourself.
 4. Start the game. The log (`logs\*.out.log`) has a `Successfully applied cheat: <name>` line for each one.
-5. For **Respawn at the boss fog**, also run `tools/fog_checkpoint.py` once (see above).
+5. For **Respawn at the boss fog** and **Give all weapons and armour at the Nexus**, also run
+   `tools/fog_checkpoint.py` once (see above).
 
 Cheats are applied when the game starts, so restart it after changing them. KytyPS5 checks every cheat's
 original bytes first: on a different game version it stops with
@@ -92,17 +116,17 @@ Regaliant releases can't load cheat files yet. I've written the support and post
 
 With a Regaliant build that includes it, save the file as `PPSA01341.json` in Regaliant's settings folder,
 in a `cheats` folder: `%APPDATA%\Regaliant\cheats` (or `user\cheats` in a portable copy). Set the cheats you
-want to `"enabled": true` in a text editor. Regaliant has no cheat picker. In a test with every cheat on,
-13 applied, and Souls x5 / x10 were left out as they should be (only one multiplier at a time). The script
-edit for "Respawn at the boss fog" changes the game folder, which Regaliant reads too (not a `.zar` archive),
+want to `"enabled": true` in a text editor. Regaliant has no cheat picker. In a test with every cheat of the
+1.0.0 table on, 13 applied, and Souls x5 / x10 were left out as they should be (only one multiplier at a time). The script
+edit for "Respawn at the boss fog" and the item giver changes the game folder, which Regaliant reads too (not a `.zar` archive),
 but it hasn't been tried there.
 
 ## On a PS5 (etaHEN)
 
 The file is in the same format as the [etaHEN PS5_Cheats](https://github.com/etaHEN/PS5_Cheats) files, so it
 should work there like any other JSON cheat, but it hasn't been tried on a console yet. Only use it with
-version 1.07 of PPSA01341. "Respawn at the boss fog" does nothing on a console, because it needs the edited
-event scripts.
+version 1.07 of PPSA01341. "Respawn at the boss fog" and "Give all weapons and armour at the Nexus" do nothing
+on a console, because they need the edited event scripts.
 
 ## Check that it matches your game
 
@@ -148,6 +172,10 @@ As of 2026-11-19, these exist for the remake (worth a look if this table doesn't
 
 ## Changes
 
+- **1.3.0 (2026-12-14):** **Infinite MP** fixed: the old patch only covered the per-shot cost of one spell, so
+  most spells still used MP; now no spell or miracle costs MP. New cheats, asked for on Nexus: **World 1–5 Pure
+  White / Pure Black** (10 cheats) and **Give all weapons and armour at the Nexus**. Replace your
+  `PPSA01341.json`, and run the new `tools/fog_checkpoint.py` once more for the item giver.
 - **1.2.1 (2026-12-12):** "Respawn at the boss fog" fixed for Old King Allant (his fog is at the top of a lift
   that the game puts back at the bottom on every reload), and a bad spot can no longer cause a death loop.
   Run the new `tools/fog_checkpoint.py` once more. The cheat file is unchanged.

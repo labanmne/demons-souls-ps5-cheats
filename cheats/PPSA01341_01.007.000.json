@@ -226,7 +226,7 @@
     },
     {
       "name": "Give all weapons and armour at the Nexus",
-      "description": "Each time you load into the Nexus, you get every weapon (+0) and armour piece you don't carry. Turn on Near-infinite item burden too, or the game refuses items over the weight limit. Needs the event script edit from tools/fog_checkpoint.py; turn it off once you have them. Turns on the unused debug switch cp11_characters_allNoArrowConsume, which the edited scripts read.",
+      "description": "Each time you load into the Nexus, you get every weapon (+0, the Digital Deluxe ones too) and armour piece you don't carry. Turn on Near-infinite item burden too, or the game refuses items over the weight limit. Needs the event script edit from tools/fog_checkpoint.py; turn it off once you have them. Turns on the unused debug switch cp11_characters_allNoArrowConsume, which the edited scripts read.",
       "type": "checkbox",
       "enabled": false,
       "memory": [

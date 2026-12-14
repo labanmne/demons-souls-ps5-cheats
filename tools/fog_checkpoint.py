@@ -53,8 +53,8 @@ AFTER_WARP = {
 }
 
 # (category, id, name): every weapon at +0 on its base path, and every armour piece. Generated from
-# des-save-editor's itemdb.json (EquipParam rows); left out: arrows and bolts, the Digital Deluxe items
-# (Reaper Scythe, Ritual Blade, Hoplite Shield), hair and dummy rows.
+# des-save-editor's itemdb.json (EquipParam rows), plus the three Digital Deluxe weapons; left out: arrows
+# and bolts, hair and dummy rows.
 GIVE_ITEMS = [
     (0, 10000, "Dagger"),
     (0, 10100, "Parrying Dagger"),
@@ -149,6 +149,9 @@ GIVE_ITEMS = [
     (0, 151300, "Steel Shield"),
     (0, 151400, "Purple Flame Shield"),
     (0, 151500, "Leather Shield"),
+    (0, 999000, "Reaper Scythe"),        # Digital Deluxe
+    (0, 999100, "Ritual Blade"),         # Digital Deluxe
+    (0, 999200, "Hoplite Shield"),       # Digital Deluxe
     (0x10000000, 100000, "Gold Mask"),
     (0x10000000, 100100, "Silver Coronet"),
     (0x10000000, 100200, "Assassin's Mask"),
